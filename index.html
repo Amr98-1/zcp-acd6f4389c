@@ -95,14 +95,9 @@ tr.click:hover td{background:var(--c2)}
 <section id="login">
  <div class="box">
   <div class="logo"><div class="bub"><img src="bear.png" alt=""></div><b class="n">ZYRO</b></div>
-  <input id="em" type="text" inputmode="email" autocomplete="email" spellcheck="false" placeholder="البريد الإلكتروني" dir="ltr">
-  <button class="btn" id="go">أرسل كود الدخول</button>
-  <div id="step2" style="display:none;flex-direction:column;gap:12px">
-   <p class="muted">أرسلنا رسالة إلى بريدك: اكتب الكود الذي فيها، أو انسخ رابط الدخول الذي فيها (اضغط عليه مطوَّلًا ← نسخ الرابط) والصقه هنا</p>
-   <input id="otp" autocomplete="one-time-code" spellcheck="false" placeholder="الكود أو الرابط" dir="ltr" style="font-family:Sora;letter-spacing:2px;text-align:center;font-size:18px">
-   <button class="btn" id="ok">دخول</button>
-   <button class="btn g" id="again">إرسال كود جديد</button>
-  </div>
+  <p class="muted" style="text-align:center">اكتب الكود السري نفسه الذي تكتبه في التطبيق</p>
+  <input id="code" type="password" autocomplete="current-password" placeholder="الكود السري" dir="ltr" style="font-family:Sora;letter-spacing:2px;text-align:center;font-size:18px" autofocus>
+  <button class="btn" id="ok">دخول</button>
   <div class="err" id="lerr"></div>
  </div>
 </section>
@@ -191,31 +186,25 @@ async function rpc(n,a={}){const{data,error}=await sb.rpc(n,a);if(error)throw er
 // ---------- login ----------
 async function boot(){
  const{data:{session}}=await sb.auth.getSession();
- if(!session)return;
- try{await rpc('zy_admin_overview');}catch(e){$('lerr').textContent='هذا الحساب ليس مديرًا';await sb.auth.signOut();return}
- $('login').style.display='none';$('app').style.display='grid';show('ov');
+ if(!session)return false;
+ try{await rpc('zy_admin_overview');}catch(e){return false}
+ $('login').style.display='none';$('app').style.display='grid';show('ov');return true;
 }
-async function sendCode(){
- $('lerr').textContent='';const em=$('em').value.trim();
- if(!em){$('lerr').textContent='اكتب بريدك';return}
- $('go').disabled=$('again').disabled=true;
- const{error}=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true}});
- $('go').disabled=$('again').disabled=false;
- if(error){$('lerr').textContent=/rate|second/i.test(error.message)?'انتظر قليلًا ثم أعد المحاولة':'تعذَّر إرسال الكود';return}
- $('go').style.display='none';$('step2').style.display='flex';$('otp').focus();
-}
-$('go').onclick=sendCode;$('again').onclick=sendCode;
-$('em').onkeydown=e=>e.key==='Enter'&&sendCode();
+// no email: a quiet guest session + the owner's secret code (zy_activate makes this session admin)
 $('ok').onclick=async()=>{
- $('lerr').textContent='';$('ok').disabled=true;
- const v=$('otp').value.trim(),th=/[?&#]token(?:_hash)?=([^&#\s]+)/.exec(v);
- const{error}=th?await sb.auth.verifyOtp({token_hash:decodeURIComponent(th[1]),type:(/type=(\w+)/.exec(v)||[,'magiclink'])[1]})
-  :await sb.auth.verifyOtp({email:$('em').value.trim(),token:v.replace(/\s/g,''),type:'email'});
- $('ok').disabled=false;
- if(error){$('lerr').textContent='الكود غير صحيح أو انتهت صلاحيته';return}
- boot();
+ $('lerr').textContent='';const c=$('code').value.trim();
+ if(!c){$('lerr').textContent='اكتب الكود';return}
+ $('ok').disabled=true;
+ try{
+  let{data:{session}}=await sb.auth.getSession();
+  if(!session){const{error}=await sb.auth.signInAnonymously();if(error)throw error}
+  const r=await rpc('zy_activate',{p_code:c,p_device:'panel'});
+  if(!r||!r.ok){$('lerr').textContent='الكود غير صحيح';return}
+  if(!await boot())$('lerr').textContent='الكود غير صحيح';
+ }catch(e){$('lerr').textContent='تعذَّر الدخول، تأكد من الإنترنت ثم أعد المحاولة'}
+ finally{$('ok').disabled=false}
 };
-$('otp').onkeydown=e=>e.key==='Enter'&&$('ok').click();
+$('code').onkeydown=e=>e.key==='Enter'&&$('ok').click();
 $('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
 
 // ---------- tabs ----------
