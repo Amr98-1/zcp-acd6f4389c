@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Zyro · لوحة التحكم</title>
+<link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;500;600&family=Sora:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#050505;--c1:#0E0D0D;--c2:#161313;--ln:rgba(255,255,255,.08);--tx:#F2EEEA;--t2:#8C8682;--t3:#4A4644;--red:#FF3B30;--ok:#4ADE80;--bone:#EDEAE3}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:'Readex Pro',sans-serif;font-size:14px}
+.n{font-family:'Sora',sans-serif;direction:ltr;unicode-bidi:isolate}
+button{font:inherit;cursor:pointer;border:0}
+input,select{font:inherit;color:var(--tx);background:var(--c2);border:1px solid var(--ln);border-radius:10px;padding:10px 12px;outline:none}
+input:focus,select:focus{border-color:var(--red)}
+.btn{background:var(--red);color:#fff;border-radius:10px;padding:10px 18px;font-weight:500}
+.btn.g{background:transparent;border:1px solid rgba(255,255,255,.2);color:var(--tx)}
+.btn.s{padding:6px 12px;font-size:12px}
+.btn:disabled{opacity:.5}
+.logo{display:flex;align-items:center;gap:10px}
+.bub{width:36px;height:36px;border-radius:50%;background:var(--bone);display:grid;place-items:center}
+.bub img{width:80%}
+.logo b{font-family:'Sora';letter-spacing:3px;font-weight:600}
+
+/* login */
+#login{min-height:100vh;display:grid;place-items:center}
+#login .box{width:340px;background:var(--c1);border:1px solid var(--ln);border-radius:24px;padding:32px;display:flex;flex-direction:column;gap:12px}
+#login .box .logo{justify-content:center;margin-bottom:12px}
+.err{color:var(--red);font-size:13px;min-height:18px}
+
+/* app */
+#app{display:none;min-height:100vh;grid-template-columns:220px 1fr}
+aside{border-inline-end:1px solid var(--ln);padding:20px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+aside .logo{padding:0 8px 20px}
+aside a{display:flex;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:10px;color:var(--t2);cursor:pointer;text-decoration:none}
+aside a.on{background:var(--c2);color:var(--tx);box-shadow:inset -2px 0 0 var(--red)}
+aside .sp{flex:1}
+main{padding:28px 32px;min-width:0}
+h1{font-size:22px;font-weight:600;margin-bottom:20px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.k{background:var(--c1);border:1px solid var(--ln);border-radius:18px;padding:18px}
+.k span{color:var(--t2);font-size:12px}
+.k b{display:block;font-family:'Sora';font-weight:500;font-size:30px;margin-top:6px}
+.row2{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.card{background:var(--c1);border:1px solid var(--ln);border-radius:18px;padding:18px}
+.card h3{font-size:14px;font-weight:500;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center}
+.card h3 span{color:var(--t2);font-size:12px;font-weight:400}
+.chart{display:flex;align-items:flex-end;gap:6px;height:170px}
+.chart div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+.chart i{width:100%;border-radius:6px;background:linear-gradient(180deg,#2a2524,#141111);position:relative}
+.chart i.on{background:linear-gradient(180deg,#FF5A4F,#B3160E)}
+.chart small{font-size:10px;color:var(--t2);font-family:'Sora'}
+.bars div{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px}
+.bars div span{width:90px;color:var(--t2)}
+.bars div i{height:6px;border-radius:3px;background:var(--red)}
+.bars div b{font-family:'Sora';font-weight:500;font-size:12px}
+table{width:100%;border-collapse:collapse}
+th{font-weight:400;color:var(--t2);font-size:12px;text-align:start;padding:10px 12px;border-bottom:1px solid var(--ln);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid var(--ln);vertical-align:middle}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--c2)}
+.pill{display:inline-block;padding:3px 9px;border-radius:8px;font-size:11px;background:var(--c2);color:var(--t2)}
+.pill.ok{color:var(--ok);background:rgba(74,222,128,.1)}
+.pill.red{color:var(--red);background:rgba(255,59,48,.1)}
+.muted{color:var(--t2);font-size:12px}
+.tools{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.tools input{flex:1;min-width:200px}
+.drawer{position:fixed;inset:0 auto 0 0;width:min(640px,100%);background:var(--c1);border-inline-start:1px solid var(--ln);transform:translateX(-100%);transition:transform .2s;overflow:auto;padding:24px;z-index:5}
+[dir=rtl] .drawer{inset:0 auto 0 0}
+.drawer.on{transform:none}
+.dl{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--ln)}
+.dl a{color:var(--tx);text-decoration:none;word-break:break-all}
+.dl a:hover{color:var(--red)}
+.new{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.new label{display:flex;flex-direction:column;gap:6px;color:var(--t2);font-size:12px}
+.out{margin-top:12px;font-family:'Sora';font-size:13px;white-space:pre;background:var(--c2);border-radius:10px;padding:12px;display:none;max-height:200px;overflow:auto}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--c2);border:1px solid var(--ln);padding:10px 18px;border-radius:12px;display:none}
+@media(max-width:900px){#app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;overflow:auto}aside .logo,aside .sp{display:none}.kpis{grid-template-columns:1fr 1fr}.row2{grid-template-columns:1fr}main{padding:20px}}
+</style>
+</head>
+<body>
+
+<section id="login">
+ <div class="box">
+  <div class="logo"><div class="bub"><img src="bear.png" alt=""></div><b class="n">ZYRO</b></div>
+  <input id="em" type="email" placeholder="البريد الإلكتروني" dir="ltr">
+  <button class="btn" id="go">أرسل كود الدخول</button>
+  <div id="step2" style="display:none;flex-direction:column;gap:12px">
+   <p class="muted">أرسلنا رسالة إلى بريدك: اكتب الكود الذي فيها، أو انسخ رابط الدخول الذي فيها (اضغط عليه مطوَّلًا ← نسخ الرابط) والصقه هنا</p>
+   <input id="otp" placeholder="الكود أو الرابط" dir="ltr" style="font-family:Sora;letter-spacing:2px;text-align:center;font-size:18px">
+   <button class="btn" id="ok">دخول</button>
+   <button class="btn g" id="again">إرسال كود جديد</button>
+  </div>
+  <div class="err" id="lerr"></div>
+ </div>
+</section>
+
+<section id="app">
+ <aside>
+  <div class="logo"><div class="bub"><img src="bear.png" alt=""></div><b class="n">ZYRO</b></div>
+  <a data-t="ov" class="on">نظرة عامة</a>
+  <a data-t="users">المستخدمون</a>
+  <a data-t="codes">الأكواد</a>
+  <a data-t="errs">التحميلات الفاشلة</a>
+  <a data-t="set">الإعدادات</a>
+  <div class="sp"></div>
+  <a id="out">تسجيل الخروج</a>
+ </aside>
+ <main>
+  <div id="ov">
+   <h1>نظرة عامة</h1>
+   <div class="kpis">
+    <div class="k"><span>المستخدمون</span><b id="k1">–</b><span id="k1s"></span></div>
+    <div class="k"><span>مفعَّلون بكود</span><b id="k2">–</b></div>
+    <div class="k"><span>فتحوا التطبيق آخر 24 ساعة</span><b id="k3">–</b></div>
+    <div class="k"><span>تحميلات آخر 24 ساعة</span><b id="k4">–</b><span id="k4s"></span></div>
+   </div>
+   <div class="row2">
+    <div class="card"><h3>التحميلات آخر 14 يومًا <span>الأحمر = اليوم</span></h3><div class="chart" id="chart"></div></div>
+    <div class="card"><h3>المنصّات</h3><div class="bars" id="sites"></div></div>
+   </div>
+  </div>
+
+  <div id="users" style="display:none">
+   <h1>المستخدمون</h1>
+   <div class="tools"><input id="q" placeholder="ابحث بالاسم أو البريد أو حساب السوشيال"><select id="f"><option value="">الكل</option><option value="lic">مفعَّل</option><option value="acc">حساب</option><option value="guest">ضيف</option></select></div>
+   <div id="cty" class="tools" style="flex-wrap:wrap;gap:8px;margin-bottom:12px"></div>
+   <div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>المستخدم</th><th>الدولة</th><th>الموبايل</th><th>الإصدار</th><th>مرات الفتح</th><th>التحميلات</th><th>آخر تحميل</th><th>آخر ظهور</th></tr></thead><tbody id="ut"></tbody></table></div>
+  </div>
+
+  <div id="codes" style="display:none">
+   <h1>الأكواد</h1>
+   <div class="card" style="margin-bottom:12px">
+    <h3>إنشاء أكواد</h3>
+    <div class="new">
+     <label>العدد<input id="cn" type="number" value="10" min="1" max="500" style="width:90px"></label>
+     <label>المدة<select id="cd"><option value="0">مدى الحياة</option><option value="7">أسبوع</option><option value="30" selected>شهر</option><option value="90">3 شهور</option><option value="365">سنة</option></select></label>
+     <label>ملاحظة<input id="cnote" placeholder="مثل: دفعة ديسمبر" style="width:220px"></label>
+     <button class="btn" id="cmk">إنشاء</button>
+     <button class="btn g" id="ccp" style="display:none">نسخ الكل</button>
+    </div>
+    <div class="out" id="cout"></div>
+   </div>
+   <div class="tools"><input id="cq" placeholder="ابحث بالكود أو الملاحظة أو المستخدم"><select id="cf"><option value="">الكل</option><option value="free">غير مستخدم</option><option value="used">مستخدم</option><option value="rev">موقوف</option></select></div>
+   <div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>الكود</th><th>المدة</th><th>ملاحظة</th><th>الحالة</th><th>المستخدم</th><th>تاريخ الإنشاء</th><th></th></tr></thead><tbody id="ct"></tbody></table></div>
+  </div>
+
+  <div id="errs" style="display:none">
+   <h1>التحميلات الفاشلة</h1>
+   <p class="muted" style="margin-bottom:12px">آخر 300 تحميل لم يكتمل، مع السبب الذي أعاده الموقع</p>
+   <div class="card" style="padding:0;overflow:auto"><table><thead><tr><th>الوقت</th><th>المنصة</th><th>الرابط</th><th>السبب</th></tr></thead><tbody id="et"></tbody></table></div>
+  </div>
+
+  <div id="set" style="display:none">
+   <h1>الإعدادات</h1>
+   <div class="card" style="max-width:520px">
+    <h3>تحميلات الضيف في اليوم</h3>
+    <p class="muted" style="margin-bottom:12px">من ليس معه كود يحمِّل هذا العدد في اليوم، ثم يُطلب منه الكود</p>
+    <div class="tools"><input id="gd" type="number" min="0" max="100" style="max-width:120px"><button class="btn" id="gds">حفظ</button></div>
+   </div>
+  </div>
+ </main>
+</section>
+
+<div class="drawer" id="dr"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+// filled in once the Zyro Supabase project exists
+const SB_URL='https://qynhvpzsrefkifhoxszw.supabase.co', SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF5bmh2cHpzcmVma2lmaG94c3p3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5OTEzOTUsImV4cCI6MjExMjU2NzM5NX0.EapNgvFhOBnNpLjDvSryvEwVhnxfPTkyb8EeYkz9xbM';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const $=s=>document.getElementById(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=m=>{const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2500)};
+const ago=d=>{if(!d)return'–';const s=(Date.now()-new Date(d))/1000;if(s<60)return'الآن';if(s<3600)return`قبل ${Math.floor(s/60)} د`;if(s<86400)return`قبل ${Math.floor(s/3600)} س`;return new Date(d).toLocaleDateString('ar-EG')};
+const day=d=>d?new Date(d).toLocaleDateString('ar-EG'):'–';
+async function rpc(n,a={}){const{data,error}=await sb.rpc(n,a);if(error)throw error;return data}
+
+// ---------- login ----------
+async function boot(){
+ const{data:{session}}=await sb.auth.getSession();
+ if(!session)return;
+ try{await rpc('zy_admin_overview');}catch(e){$('lerr').textContent='هذا الحساب ليس مديرًا';await sb.auth.signOut();return}
+ $('login').style.display='none';$('app').style.display='grid';show('ov');
+}
+async function sendCode(){
+ $('lerr').textContent='';const em=$('em').value.trim();
+ if(!em){$('lerr').textContent='اكتب بريدك';return}
+ $('go').disabled=$('again').disabled=true;
+ const{error}=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true}});
+ $('go').disabled=$('again').disabled=false;
+ if(error){$('lerr').textContent=/rate|second/i.test(error.message)?'انتظر قليلًا ثم أعد المحاولة':'تعذَّر إرسال الكود';return}
+ $('go').style.display='none';$('em').disabled=true;$('step2').style.display='flex';$('otp').focus();
+}
+$('go').onclick=sendCode;$('again').onclick=sendCode;
+$('em').onkeydown=e=>e.key==='Enter'&&sendCode();
+$('ok').onclick=async()=>{
+ $('lerr').textContent='';$('ok').disabled=true;
+ const v=$('otp').value.trim(),th=/[?&#]token(?:_hash)?=([^&#\s]+)/.exec(v);
+ const{error}=th?await sb.auth.verifyOtp({token_hash:decodeURIComponent(th[1]),type:(/type=(\w+)/.exec(v)||[,'magiclink'])[1]})
+  :await sb.auth.verifyOtp({email:$('em').value.trim(),token:v.replace(/\s/g,''),type:'email'});
+ $('ok').disabled=false;
+ if(error){$('lerr').textContent='الكود غير صحيح أو انتهت صلاحيته';return}
+ boot();
+};
+$('otp').onkeydown=e=>e.key==='Enter'&&$('ok').click();
+$('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+
+// ---------- tabs ----------
+document.querySelectorAll('aside a[data-t]').forEach(a=>a.onclick=()=>show(a.dataset.t));
+function show(t){
+ document.querySelectorAll('aside a[data-t]').forEach(a=>a.classList.toggle('on',a.dataset.t===t));
+ ['ov','users','codes','errs','set'].forEach(x=>$(x).style.display=x===t?'block':'none');
+ ({ov:loadOv,users:loadUsers,codes:loadCodes,errs:loadErrs,set:loadSet})[t]();
+}
+
+// ---------- overview ----------
+async function loadOv(){
+ const o=await rpc('zy_admin_overview');
+ $('k1').textContent=o.users;$('k1s').textContent=`منهم ${o.guests} ضيف`;
+ $('k2').textContent=o.licensed;$('k3').textContent=o.opens_today;
+ $('k4').textContent=o.dl_today;$('k4s').textContent=`الإجمالي ${o.dl_total}`;
+ const mx=Math.max(1,...o.daily.map(d=>d.dl));
+ $('chart').innerHTML=o.daily.map((d,i)=>`<div title="${d.dl} تحميل · ${d.opens} فتح"><i class="${i===o.daily.length-1?'on':''}" style="height:${Math.max(2,d.dl/mx*100)}%"></i><small>${d.day.slice(3)}</small></div>`).join('');
+ const sm=Math.max(1,...o.sites.map(s=>s.n));
+ $('sites').innerHTML=o.sites.length?o.sites.map(s=>`<div><span>${esc(s.site)}</span><i style="width:${s.n/sm*100}%;max-width:60%"></i><b>${s.n}</b></div>`).join(''):'<p class="muted">لا تحميلات بعد</p>';
+}
+
+// ---------- users ----------
+let U=[];
+async function loadUsers(){U=await rpc('zy_admin_users');drawUsers()}
+const CN=(()=>{try{return new Intl.DisplayNames(['ar'],{type:'region'})}catch(e){return null}})();
+const flag=c=>c&&c.length===2?String.fromCodePoint(...[...c.toUpperCase()].map(x=>127397+x.charCodeAt(0))):'';
+const cname=c=>c?(CN?CN.of(c.toUpperCase()):c):'—';
+function phone(ua){const m=/Android ([\d.]+);\s*([^;)]*?)(?:\s+Build|\))/.exec(ua||'');return m?{os:'Android '+m[1],model:m[2].trim()}:{os:'',model:''}}
+const online=t=>t&&Date.now()-new Date(t)<5*60e3;
+function drawCountries(){
+ const by={};U.forEach(u=>{const c=u.country||'??';by[c]=(by[c]||0)+1});
+ $('cty').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([c,n])=>`<span class="pill" style="cursor:pointer" onclick="$('q').value='${c==='??'?'':c}';drawUsers()">${flag(c)} ${esc(c==='??'?'غير معروف':cname(c))} <b class="n">${n}</b></span>`).join('');
+}
+function drawUsers(){
+ drawCountries();
+ const q=$('q').value.trim().toLowerCase(),f=$('f').value;
+ const lic=u=>u.licensed_until&&new Date(u.licensed_until)>new Date()||String(u.licensed_until).startsWith('infinity');
+  const rows=U.filter(u=>(!q||[u.name,u.email,u.social,u.code,u.country,cname(u.country),u.ua,u.ip,u.device].join(' ').toLowerCase().includes(q))&&
+  (!f||(f==='lic'&&lic(u))||(f==='guest'&&u.guest)||(f==='acc'&&!u.guest)));
+ $('ut').innerHTML=rows.map(u=>`<tr class="click" data-id="${u.id}">
+  <td><b style="font-weight:500">${online(u.last_seen)?'<span title="متصل الآن" style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ADE80;margin-left:6px"></span>':''}${esc(u.name||('مستخدم '+String(u.device||u.id).slice(-5)))}</b><div class="muted n" style="text-align:right">${esc(u.ip||'')}</div></td>
+  <td>${u.country?`${flag(u.country)} ${esc(cname(u.country))}`:'<span class="muted">—</span>'}</td>
+  <td>${(p=>p.model?`<span class="n">${esc(p.model)}</span><div class="muted n">${esc(p.os)}</div>`:'<span class="muted">—</span>')(phone(u.ua))}</td>
+  <td class="n">${esc(u.app_ver||'—')}</td>
+  <td class="n">${u.opens}</td><td class="n">${u.downloads}${u.today?` <span class="muted">(${u.today} اليوم)</span>`:''}</td><td class="muted">${u.last_download?ago(u.last_download):'—'}</td><td class="muted">${online(u.last_seen)?'<span style="color:#4ADE80">الآن</span>':ago(u.last_seen)}</td></tr>`).join('')||'<tr><td colspan="8" class="muted">لا يوجد مستخدمون</td></tr>';
+ document.querySelectorAll('#ut tr[data-id]').forEach(r=>r.onclick=()=>openUser(U.find(u=>u.id===r.dataset.id)));
+}
+$('q').oninput=drawUsers;$('f').onchange=drawUsers;
+
+async function openUser(u){
+ const dr=$('dr');dr.classList.add('on');
+ dr.innerHTML=`<div class="tools" style="justify-content:space-between"><h1 style="margin:0">${u.guest?'ضيف':esc(u.name||'—')}</h1><button class="btn g s" onclick="$('dr').classList.remove('on')">إغلاق</button></div>
+  <p class="muted n" style="text-align:right">${esc(u.email||'')}</p>
+  <div class="kpis" style="grid-template-columns:repeat(3,1fr);margin-top:12px">
+   <div class="k"><span>مرات الفتح</span><b>${u.opens}</b></div><div class="k"><span>التحميلات</span><b>${u.downloads}</b></div><div class="k"><span>اليوم</span><b>${u.today}</b></div></div>
+  <div class="card" style="margin-bottom:12px;line-height:2">
+   <div>${flag(u.country)} <b style="font-weight:500">${esc(cname(u.country))}</b> · <span id="ucity" class="muted">جارٍ تحديد المدينة…</span></div>
+   <div class="muted">الموبايل: <span class="n">${esc(phone(u.ua).model||'—')}</span> · ${esc(phone(u.ua).os||'')} · الإصدار <span class="n">${esc(u.app_ver||'—')}</span> · اللغة ${u.lang==='en'?'الإنجليزية':u.lang?'العربية':'—'}</div>
+   <div class="muted">IP <span class="n">${esc(u.ip||'—')}</span>${u.first_country&&u.first_country!==u.country?` · أول دولة: ${flag(u.first_country)} ${esc(cname(u.first_country))}`:''}</div>
+   <div class="muted">انضمَّ ${day(u.created_at)} · آخر ظهور ${online(u.last_seen)?'<span style="color:#4ADE80">الآن</span>':ago(u.last_seen)} · آخر تحميل ${u.last_download?ago(u.last_download):'—'}${u.top_site?` · أكثر منصة: ${esc(u.top_site)}`:''}</div>
+   <div class="muted">الجهاز <span class="n">${esc(u.device||'')}</span>${u.code?` · الكود <span class="n">${esc(u.code)}</span>`:''}</div></div>
+  <h3 style="font-weight:500;margin:16px 0 8px">ماذا حمَّل</h3><div id="udl" class="muted">جارٍ التحميل…</div>`;
+  if(u.ip)fetch('https://ipwho.is/'+encodeURIComponent(u.ip)+'?fields=city,region,success&lang=ar').then(r=>r.json()).then(g=>{const e=$('ucity');if(e)e.textContent=g.success?[g.city,g.region].filter(Boolean).join('، ')||'—':'—'}).catch(()=>{const e=$('ucity');if(e)e.textContent='—'});
+  else $('ucity').textContent='';
+  const d=await rpc('zy_admin_user_downloads',{p:u.id});
+ $('udl').innerHTML=d.length?d.map(x=>`<div class="dl"><div style="flex:1;min-width:0"><a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title||x.url)}</a>
+  <div class="muted">${esc(x.site||'')}${x.uploader?` · الحساب: <span class="n">${esc(x.uploader)}</span>`:''} · ${x.mode==='audio'?'صوت':x.mode==='photo'?'صورة':'فيديو'}${x.quality?` <span class="n">${x.quality}p</span>`:''}</div></div>
+  <div class="muted" style="white-space:nowrap">${ago(x.at)}</div></div>`).join(''):'لا تحميلات';
+}
+
+// ---------- codes ----------
+let C=[];
+async function loadCodes(){C=await rpc('zy_admin_codes');drawCodes()}
+const dur=d=>d===0?'مدى الحياة':d===7?'أسبوع':d===30?'شهر':d===90?'3 شهور':d===365?'سنة':`${d} يوم`;
+function drawCodes(){
+ const q=$('cq').value.trim().toLowerCase(),f=$('cf').value;
+ const rows=C.filter(c=>(!q||[c.code,c.note,c.user_name,c.user_email].join(' ').toLowerCase().includes(q))&&
+  (!f||(f==='free'&&!c.used_by&&!c.revoked)||(f==='used'&&c.used_by)||(f==='rev'&&c.revoked)));
+ $('ct').innerHTML=rows.map(c=>`<tr><td class="n" style="font-weight:500">${esc(c.code)}</td><td>${dur(c.days)}</td><td class="muted">${esc(c.note)}</td>
+  <td>${c.revoked?'<span class="pill red">موقوف</span>':c.used_by?'<span class="pill ok">مستخدم</span>':'<span class="pill">متاح</span>'}</td>
+  <td>${c.used_by?`${esc(c.user_name||c.user_email||'ضيف')}<div class="muted">${day(c.used_at)}</div>`:'<span class="muted">—</span>'}</td>
+  <td class="muted">${day(c.created_at)}</td>
+  <td style="white-space:nowrap"><button class="btn g s" data-cp="${esc(c.code)}">نسخ</button> <button class="btn g s" data-rv="${esc(c.code)}" data-on="${!c.revoked}">${c.revoked?'إعادة تفعيل':'إيقاف'}</button></td></tr>`).join('')||'<tr><td colspan="7" class="muted">لا توجد أكواد</td></tr>';
+ document.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{navigator.clipboard.writeText(b.dataset.cp);toast('تم النسخ')});
+ document.querySelectorAll('[data-rv]').forEach(b=>b.onclick=async()=>{
+  const on=b.dataset.on==='true';if(on&&!confirm('إيقاف هذا الكود؟ صاحبه سيعود إلى حد الضيف'))return;
+  await rpc('zy_admin_revoke',{p_code:b.dataset.rv,p_on:on});loadCodes()});
+}
+$('cq').oninput=drawCodes;$('cf').onchange=drawCodes;
+$('cmk').onclick=async()=>{
+ $('cmk').disabled=true;
+ try{const r=await rpc('zy_admin_create_codes',{p_n:+$('cn').value||1,p_days:+$('cd').value,p_note:$('cnote').value});
+  $('cout').textContent=r.join('\n');$('cout').style.display='block';$('ccp').style.display='inline-block';toast(`أُنشئ ${r.length} كود`);loadCodes()}
+ catch(e){toast('تعذَّر الإنشاء')}
+ $('cmk').disabled=false;
+};
+$('ccp').onclick=()=>{navigator.clipboard.writeText($('cout').textContent);toast('تم نسخ كل الأكواد')};
+
+// ---------- failed downloads ----------
+async function loadErrs(){
+ const e=await rpc('zy_admin_errors');
+ $('et').innerHTML=e.map(x=>`<tr><td class="muted" style="white-space:nowrap">${ago(x.at)}</td><td>${esc(x.site||'')}</td>
+  <td style="max-width:280px;word-break:break-all"><a href="${esc(x.url)}" target="_blank" rel="noopener" style="color:var(--tx)">${esc(x.url)}</a></td>
+  <td class="muted n" style="text-align:left;max-width:420px;word-break:break-word">${esc(x.err)}</td></tr>`).join('')||'<tr><td colspan="4" class="muted">لا توجد تحميلات فاشلة</td></tr>';
+}
+
+// ---------- settings ----------
+async function loadSet(){const o=await rpc('zy_admin_overview');$('gd').value=o.guest_daily}
+$('gds').onclick=async()=>{await rpc('zy_admin_set',{p_key:'guest_daily',p_value:String(+$('gd').value)});toast('تم الحفظ')};
+
+boot();
+</script>
+</body>
+</html>
