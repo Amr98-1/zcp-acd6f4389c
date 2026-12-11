@@ -95,11 +95,11 @@ tr.click:hover td{background:var(--c2)}
 <section id="login">
  <div class="box">
   <div class="logo"><div class="bub"><img src="bear.png" alt=""></div><b class="n">ZYRO</b></div>
-  <input id="em" type="email" placeholder="البريد الإلكتروني" dir="ltr">
+  <input id="em" type="text" inputmode="email" autocomplete="email" spellcheck="false" placeholder="البريد الإلكتروني" dir="ltr">
   <button class="btn" id="go">أرسل كود الدخول</button>
   <div id="step2" style="display:none;flex-direction:column;gap:12px">
    <p class="muted">أرسلنا رسالة إلى بريدك: اكتب الكود الذي فيها، أو انسخ رابط الدخول الذي فيها (اضغط عليه مطوَّلًا ← نسخ الرابط) والصقه هنا</p>
-   <input id="otp" placeholder="الكود أو الرابط" dir="ltr" style="font-family:Sora;letter-spacing:2px;text-align:center;font-size:18px">
+   <input id="otp" autocomplete="one-time-code" spellcheck="false" placeholder="الكود أو الرابط" dir="ltr" style="font-family:Sora;letter-spacing:2px;text-align:center;font-size:18px">
    <button class="btn" id="ok">دخول</button>
    <button class="btn g" id="again">إرسال كود جديد</button>
   </div>
@@ -202,7 +202,7 @@ async function sendCode(){
  const{error}=await sb.auth.signInWithOtp({email:em,options:{shouldCreateUser:true}});
  $('go').disabled=$('again').disabled=false;
  if(error){$('lerr').textContent=/rate|second/i.test(error.message)?'انتظر قليلًا ثم أعد المحاولة':'تعذَّر إرسال الكود';return}
- $('go').style.display='none';$('em').disabled=true;$('step2').style.display='flex';$('otp').focus();
+ $('go').style.display='none';$('step2').style.display='flex';$('otp').focus();
 }
 $('go').onclick=sendCode;$('again').onclick=sendCode;
 $('em').onkeydown=e=>e.key==='Enter'&&sendCode();
